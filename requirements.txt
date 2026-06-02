@@ -1,0 +1,7 @@
+python-dotenv
+sqlalchemy
+requests
+pymssql
+fastapi
+uvicorn
+httpx2
