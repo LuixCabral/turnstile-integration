@@ -13,8 +13,8 @@ app.state.total_received = 0
 
 
 class AccessLog(BaseModel):
-    RA: Optional[str] = None
     Documento: Optional[str] = None
+    Perfil: Optional[int] = None
     Codigo: int
     Cartao: Optional[str] = None
     DataHora: datetime
@@ -36,7 +36,7 @@ def health_check():
         "total_received": app.state.total_received,
     }
 
-
+#Mock endpoint
 @app.post("/logs", status_code=status.HTTP_201_CREATED)
 def receive_logs(payload: AccessLogPayload):
     received = len(payload.logs)

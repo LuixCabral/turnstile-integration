@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import Mock
 
-from Main import FETCH_LIMIT, run_cycle
+from Main import run_cycle
 
 
 class MainTests(unittest.TestCase):
@@ -10,9 +10,9 @@ class MainTests(unittest.TestCase):
         loader = Mock()
         extractor.fetch_logs.return_value = ([], None)
 
-        run_cycle(extractor, loader)
+        run_cycle(extractor, loader, fetch_limit=5)
 
-        extractor.fetch_logs.assert_called_once_with(limit=FETCH_LIMIT)
+        extractor.fetch_logs.assert_called_once_with(limit=5)
         loader.send_to_api.assert_not_called()
         extractor.commit_watermark.assert_not_called()
 
@@ -24,7 +24,7 @@ class MainTests(unittest.TestCase):
         extractor.fetch_logs.return_value = (logs, checkpoint)
         loader.send_to_api.return_value = True
 
-        run_cycle(extractor, loader)
+        run_cycle(extractor, loader, fetch_limit=5)
 
         loader.send_to_api.assert_called_once_with(logs)
         extractor.commit_watermark.assert_called_once_with(checkpoint)
@@ -37,7 +37,7 @@ class MainTests(unittest.TestCase):
         extractor.fetch_logs.return_value = (logs, checkpoint)
         loader.send_to_api.return_value = False
 
-        run_cycle(extractor, loader)
+        run_cycle(extractor, loader, fetch_limit=5)
 
         loader.send_to_api.assert_called_once_with(logs)
         extractor.commit_watermark.assert_not_called()

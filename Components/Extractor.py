@@ -72,8 +72,8 @@ class Extractor:
     def _build_fetch_query(self, limit):
         return text(
             f"SELECT TOP ({limit}) "
-            "f.Matricula AS RA, "
             "f.Documento, "
+            "f.COD_PERFIL AS Perfil, "
             "n.COD_PESSOA AS Codigo, "
             "n.Cartao, "
             "n.DataHora, "
@@ -82,6 +82,7 @@ class Extractor:
             "INNER JOIN dbo.Funcionarios AS f "
             "ON f.COD_PESSOA = n.COD_PESSOA "
             "WHERE n.DataHora <= :end_ts "
+            "AND NULLIF(NULLIF(LTRIM(RTRIM(f.Documento)), ''), 'NULL') IS NOT NULL "
             "AND (n.DataHora > :last_datahora "
             "OR (n.DataHora = :last_datahora AND n.Codigo > :last_codigo)) "
             "ORDER BY n.DataHora ASC, n.Codigo ASC"

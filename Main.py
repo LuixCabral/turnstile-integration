@@ -1,16 +1,14 @@
-﻿import time
+import time
 
 from Components.Connection import Connection
 from Components.Extractor import Extractor
 from Components.Load import Loader
-
-POLL_INTERVAL_SECONDS = 20
-FETCH_LIMIT = 5
+from config import AppConfig, ConfigError
 
 
-def run_cycle(extractor, loader):
+def run_cycle(extractor, loader, fetch_limit):
     print("Starting extraction process...")
-    logs, checkpoint = extractor.fetch_logs(limit=FETCH_LIMIT)
+    logs, checkpoint = extractor.fetch_logs(limit=fetch_limit)
 
     if not logs:
         print("No new logs found.")
@@ -24,6 +22,12 @@ def run_cycle(extractor, loader):
 
 
 def main():
+    try:
+        config = AppConfig.from_env()
+    except ConfigError as e:
+        print(f"Configuration error: {e}")
+        return
+
     db_conn = Connection()
     connection = db_conn.connect()
 
@@ -36,8 +40,8 @@ def main():
         loader = Loader()
 
         while True:
-            run_cycle(extractor, loader)
-            time.sleep(POLL_INTERVAL_SECONDS)
+            run_cycle(extractor, loader, config.fetch_limit)
+            time.sleep(config.poll_interval_seconds)
     except KeyboardInterrupt:
         print("\nExtraction stopped by user.")
     finally:
@@ -47,5 +51,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-

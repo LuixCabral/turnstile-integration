@@ -56,16 +56,16 @@ class ExtractorTests(unittest.TestCase):
                 [{"current_dt": end}],
                 [
                     {
-                        "RA": "1001",
                         "Documento": "12345678900",
+                        "Perfil": 1,
                         "Codigo": 501,
                         "Cartao": "ABC",
                         "DataHora": row_time,
                         "_CheckpointCodigo": 43,
                     },
                     {
-                        "RA": "1002",
                         "Documento": "98765432100",
+                        "Perfil": 2,
                         "Codigo": 502,
                         "Cartao": "DEF",
                         "DataHora": row_time,
@@ -83,15 +83,15 @@ class ExtractorTests(unittest.TestCase):
         self.assertEqual(
             [
                 {
-                    "RA": "1001",
                     "Documento": "12345678900",
+                    "Perfil": 1,
                     "Codigo": 501,
                     "Cartao": "ABC",
                     "DataHora": row_time.isoformat(),
                 },
                 {
-                    "RA": "1002",
                     "Documento": "98765432100",
+                    "Perfil": 2,
                     "Codigo": 502,
                     "Cartao": "DEF",
                     "DataHora": row_time.isoformat(),
@@ -132,7 +132,14 @@ class ExtractorTests(unittest.TestCase):
         self.assertIsNone(checkpoint)
         self.assertIn("FROM dbo.NotificacaoMonitoramento AS n", query)
         self.assertIn("INNER JOIN dbo.Funcionarios AS f", query)
-        self.assertIn("f.Matricula AS RA", query)
+        self.assertNotIn("f.Matricula AS RA", query)
+        self.assertNotIn("f.Matricula", query)
+        self.assertIn("f.Documento", query)
+        self.assertIn("f.COD_PERFIL AS Perfil", query)
+        self.assertIn(
+            "NULLIF(NULLIF(LTRIM(RTRIM(f.Documento)), ''), 'NULL') IS NOT NULL",
+            query,
+        )
         self.assertIn("n.COD_PESSOA AS Codigo", query)
         self.assertIn("n.Codigo AS _CheckpointCodigo", query)
         self.assertIn("ON f.COD_PESSOA = n.COD_PESSOA", query)
