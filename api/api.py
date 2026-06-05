@@ -6,6 +6,8 @@ from pydantic import BaseModel, Field
 
 
 app = FastAPI(title="Turnstile Integration API")
+
+
 app.state.started_at = datetime.now(timezone.utc)
 app.state.last_received_at = None
 app.state.last_batch_size = 0
@@ -44,6 +46,5 @@ def receive_logs(payload: AccessLogPayload):
     app.state.last_received_at = datetime.now(timezone.utc)
     app.state.last_batch_size = received
     app.state.total_received += received
-
     print(f"Received {received} logs from extractor.")
     return {"received": received}
