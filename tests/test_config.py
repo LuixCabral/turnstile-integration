@@ -12,7 +12,6 @@ class ConfigTests(unittest.TestCase):
                 "DB_HOST": "10.3.10.46",
                 "DB_USER": "user",
                 "DB_PASSWORD": "password",
-                "API_ENDPOINT": "http://localhost:8000/logs",
                 "POLL_INTERVAL_SECONDS": "30",
                 "FETCH_LIMIT": "10",
             },
@@ -30,7 +29,6 @@ class ConfigTests(unittest.TestCase):
                 "DB_HOST": "10.3.10.46",
                 "DB_USER": "user",
                 "DB_PASSWORD": "password",
-                "API_ENDPOINT": "http://localhost:8000/logs",
             },
             clear=True,
         ):
@@ -44,7 +42,7 @@ class ConfigTests(unittest.TestCase):
             with self.assertRaisesRegex(
                 ConfigError,
                 "Missing required environment variables: "
-                "DB_HOST, DB_USER, DB_PASSWORD, API_ENDPOINT",
+                "DB_HOST, DB_USER, DB_PASSWORD",
             ):
                 AppConfig.from_env()
 
@@ -55,7 +53,6 @@ class ConfigTests(unittest.TestCase):
                 "DB_HOST": "10.3.10.46",
                 "DB_USER": "user",
                 "DB_PASSWORD": "password",
-                "API_ENDPOINT": "http://localhost:8000/logs",
                 "POLL_INTERVAL_SECONDS": "0",
             },
             clear=True,

@@ -1,50 +1,43 @@
-from datetime import datetime, timezone
-from typing import Optional
+from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, status
-from pydantic import BaseModel, Field
+from fastapi import FastAPI
 
-
-app = FastAPI(title="Turnstile Integration API")
+from Components.Worker import ETLWorker, WorkerState
+from config import AppConfig, ConfigError
 
 
-app.state.started_at = datetime.now(timezone.utc)
-app.state.last_received_at = None
-app.state.last_batch_size = 0
-app.state.total_received = 0
+@asynccontextmanager
+async def lifespan(app_instance: FastAPI):
+    try:
+        config = AppConfig.from_env()
+        worker = ETLWorker(config, state=app_instance.state.worker_state)
+        app_instance.state.worker = worker
+        await worker.start()
+    except ConfigError as error:
+        app_instance.state.worker_state.record_error(error)
+    except Exception as error:
+        app_instance.state.worker_state.record_error(error)
+
+    try:
+        yield
+    finally:
+        worker = getattr(app_instance.state, "worker", None)
+        if worker:
+            await worker.stop()
 
 
-class AccessLog(BaseModel):
-    Documento: Optional[str] = None
-    Perfil: Optional[int] = None
-    Codigo: int
-    Cartao: Optional[str] = None
-    DataHora: datetime
+app = FastAPI(title="Turnstile Integration API", lifespan=lifespan)
 
 
-class AccessLogPayload(BaseModel):
-    logs: list[AccessLog] = Field(default_factory=list)
+app.state.worker_state = WorkerState()
 
 
 @app.get("/health")
 def health_check():
-    
+    worker_state = app.state.worker_state.as_dict()
+
     return {
         "status": "ok",
         "service": "turnstile-integration-api",
-        "started_at": app.state.started_at,
-        "last_received_at": app.state.last_received_at,
-        "last_batch_size": app.state.last_batch_size,
-        "total_received": app.state.total_received,
+        **worker_state,
     }
-
-#Mock endpoint
-@app.post("/logs", status_code=status.HTTP_201_CREATED)
-def receive_logs(payload: AccessLogPayload):
-    received = len(payload.logs)
-
-    app.state.last_received_at = datetime.now(timezone.utc)
-    app.state.last_batch_size = received
-    app.state.total_received += received
-    print(f"Received {received} logs from extractor.")
-    return {"received": received}
