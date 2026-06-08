@@ -15,7 +15,6 @@ REQUIRED_ENV_VARS = (
     "DB_HOST",
     "DB_USER",
     "DB_PASSWORD",
-    "API_ENDPOINT",
 )
 
 
