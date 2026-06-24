@@ -54,7 +54,7 @@ class ETLWorker:
         self.connection_factory = connection_factory or Connection
         self.extractor_factory = extractor_factory or Extractor
         self.connection = None
-        self.extractor = None
+        self.extractor: Extractor | None = None
         self.task = None
 
     def initialize(self):
@@ -101,6 +101,9 @@ class ETLWorker:
     def run_cycle(self):
         try:
             print("Starting extraction process...")
+            if self.extractor is None:
+                raise RuntimeError("Worker is not initialized.")
+
             logs, checkpoint = self.extractor.fetch_logs(
                 limit=self.config.fetch_limit
             )

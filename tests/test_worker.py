@@ -6,6 +6,15 @@ from config import AppConfig
 
 
 class WorkerTests(unittest.TestCase):
+    def test_run_cycle_records_error_when_not_initialized(self):
+        config = AppConfig(poll_interval_seconds=20, fetch_limit=5)
+        state = WorkerState()
+        worker = ETLWorker(config, state=state)
+
+        worker.run_cycle()
+
+        self.assertEqual("Worker is not initialized.", worker.state.last_error)
+
     def test_run_cycle_does_not_commit_when_no_logs(self):
         extractor = Mock()
         extractor.fetch_logs.return_value = ([], None)
